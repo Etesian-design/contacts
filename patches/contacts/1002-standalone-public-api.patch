@@ -1,0 +1,316 @@
+diff --git a/res/color/contact_list_name_text_color.xml b/res/color/contact_list_name_text_color.xml
+deleted file mode 100644
+index 2327e2a..0000000
+--- a/res/color/contact_list_name_text_color.xml
++++ /dev/null
+@@ -1,19 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<!-- Copyright (C) 2016 The Android Open Source Project
+-
+-     Licensed under the Apache License, Version 2.0 (the "License");
+-     you may not use this file except in compliance with the License.
+-     You may obtain a copy of the License at
+-
+-          http://www.apache.org/licenses/LICENSE-2.0
+-
+-     Unless required by applicable law or agreed to in writing, software
+-     distributed under the License is distributed on an "AS IS" BASIS,
+-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+-     See the License for the specific language governing permissions and
+-     limitations under the License.
+--->
+-<selector xmlns:android="http://schemas.android.com/apk/res/android">
+-    <item android:color="@color/disabled_contact_list_name_text" android:state_enabled="false" />
+-    <item android:color="@color/primary_text_color" />
+-</selector>
+\ No newline at end of file
+diff --git a/src/com/android/contacts/compat/DefaultAccountCompat.java b/src/com/android/contacts/compat/DefaultAccountCompat.java
+new file mode 100644
+index 0000000..ca7df2a
+--- /dev/null
++++ b/src/com/android/contacts/compat/DefaultAccountCompat.java
+@@ -0,0 +1,131 @@
++/*
++ * Copyright (C) 2026 The LineageOS Project
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *      http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package com.android.contacts.compat;
++
++import android.accounts.Account;
++import android.content.ContentResolver;
++import android.content.Context;
++import android.os.Build;
++import android.provider.ContactsContract.RawContacts;
++import android.provider.ContactsContract.RawContacts.DefaultAccount;
++import android.provider.ContactsContract.RawContacts.DefaultAccount.DefaultAccountAndState;
++import android.provider.ContactsContract.Settings;
++import android.util.Log;
++
++import java.util.Objects;
++
++/**
++ * Standalone: the account the phone gives new contacts to, on any Android the app installs on. Android 16 has {@link
++ * DefaultAccount}; before it there is only an account to select first, which restricts nothing.
++ */
++public final class DefaultAccountCompat {
++    private static final String TAG = "DefaultAccountCompat";
++
++    public static final DefaultAccountCompat NOT_SET = new DefaultAccountCompat(false, null, null, true);
++
++    private final boolean mLocal;
++    private final String mName;
++    private final String mType;
++    private final boolean mLocalAllowed;
++
++    private DefaultAccountCompat(boolean local, String name, String type, boolean localAllowed) {
++        mLocal = local;
++        mName = name;
++        mType = type;
++        mLocalAllowed = localAllowed;
++    }
++
++    /** Whether there is a default: the phone's own storage or an account. */
++    public boolean isSet() {
++        return mLocal || mName != null;
++    }
++
++    /** Whether the default is the phone's own storage. */
++    public boolean isLocal() {
++        return mLocal;
++    }
++
++    /** The default account's name, null when it is not set or is the phone's own storage. */
++    public String getAccountName() {
++        return mName;
++    }
++
++    /** The default account's type, null when it is not set or is the phone's own storage. */
++    public String getAccountType() {
++        return mType;
++    }
++
++    /** Whether the phone takes new contacts in its own storage: with a cloud default, Android 16 refuses them. */
++    public boolean isLocalAllowed() {
++        return mLocalAllowed;
++    }
++
++    /** Reads it from the phone's contacts provider; {@link #NOT_SET} when the provider does not answer. */
++    public static DefaultAccountCompat get(Context context) {
++        final ContentResolver resolver = context.getContentResolver();
++        try {
++            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
++                final DefaultAccountAndState def =
++                        DefaultAccount.getDefaultAccountForNewContacts(resolver);
++                final Account account = def.getAccount();
++                return fromState(def.getState(), account == null ? null : account.name,
++                        account == null ? null : account.type);
++            }
++            final Account account = Settings.getDefaultAccount(resolver);
++            return beforeStates(account == null ? null : account.name,
++                    account == null ? null : account.type,
++                    RawContacts.getLocalAccountName(context), RawContacts.getLocalAccountType(context));
++        } catch (RuntimeException e) {
++            // no permission yet, or a maker's provider without the call
++            Log.w(TAG, "The phone's default account for contacts can't be read", e);
++            return NOT_SET;
++        }
++    }
++
++    /** Android 16 and later: {@link DefaultAccountAndState}. */
++    static DefaultAccountCompat fromState(int state, String name, String type) {
++        switch (state) {
++            case DefaultAccountAndState.DEFAULT_ACCOUNT_STATE_LOCAL:
++                return new DefaultAccountCompat(true, null, null, true);
++            case DefaultAccountAndState.DEFAULT_ACCOUNT_STATE_CLOUD:
++                return new DefaultAccountCompat(false, name, type, false);
++            case DefaultAccountAndState.DEFAULT_ACCOUNT_STATE_SIM:
++                return new DefaultAccountCompat(false, name, type, true);
++            default:
++                return NOT_SET;
++        }
++    }
++
++    /** Android 13 to 15: an account, or null for both "not set" and the phone's own storage. */
++    static DefaultAccountCompat beforeStates(String name, String type, String localName,
++            String localType) {
++        if (name == null || type == null) {
++            return NOT_SET;
++        }
++        final boolean local = Objects.equals(name, localName) && Objects.equals(type, localType);
++        return new DefaultAccountCompat(local, local ? null : name, local ? null : type, true);
++    }
++
++    /**
++     * Whether to ask for a default account before a new contact is made, when the app finds one is needed. The phone's
++     * own page for it is Android 16's; before that, "not set" can be the user's choice of the phone's own storage, and
++     * asking would never end.
++     */
++    public static boolean canAsk(int sdk, boolean hasPage) {
++        return sdk >= Build.VERSION_CODES.BAKLAVA && hasPage;
++    }
++}
+diff --git a/src/com/android/contacts/preference/ContactsPreferences.java b/src/com/android/contacts/preference/ContactsPreferences.java
+index bd535e4..7ce4d6b 100644
+--- a/src/com/android/contacts/preference/ContactsPreferences.java
++++ b/src/com/android/contacts/preference/ContactsPreferences.java
+@@ -16,26 +16,21 @@
+ 
+ package com.android.contacts.preference;
+ 
+-import static android.Manifest.permission.SET_DEFAULT_ACCOUNT_FOR_CONTACTS;
+-
+-import android.accounts.Account;
+ import android.app.backup.BackupManager;
+ import android.content.Context;
+ import android.content.SharedPreferences;
+ import android.content.SharedPreferences.Editor;
+ import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
+-import android.content.pm.PackageManager;
+ import android.os.Handler;
+ import android.os.Looper;
+ import android.os.StrictMode;
+-import android.provider.ContactsContract.RawContacts.DefaultAccount;
+-import android.provider.ContactsContract.RawContacts.DefaultAccount.DefaultAccountAndState;
+ import android.provider.Settings;
+ import android.provider.Settings.SettingNotFoundException;
+ 
+ import androidx.annotation.VisibleForTesting;
+ 
+ import com.android.contacts.R;
++import com.android.contacts.compat.DefaultAccountCompat;
+ import com.android.contacts.model.account.AccountWithDataSet;
+ 
+ import java.util.List;
+@@ -211,13 +206,11 @@ public class ContactsPreferences implements OnSharedPreferenceChangeListener {
+     }
+ 
+     public boolean canInsertIntoLocalAccounts() {
+-        return mDefaultAccountReader.getDefaultAccountAndState().getState()
+-                != DefaultAccountAndState.DEFAULT_ACCOUNT_STATE_CLOUD;
++        return mDefaultAccountReader.getDefaultAccount().isLocalAllowed();
+     }
+ 
+     public boolean isDeviceLocalDefault() {
+-        return mDefaultAccountReader.getDefaultAccountAndState().getState()
+-                == DefaultAccountAndState.DEFAULT_ACCOUNT_STATE_LOCAL;
++        return mDefaultAccountReader.getDefaultAccount().isLocal();
+     }
+ 
+     public AccountWithDataSet getDefaultAccount() {
+@@ -226,60 +219,23 @@ public class ContactsPreferences implements OnSharedPreferenceChangeListener {
+         }
+         if (mDefaultAccount == null) {
+             mDefaultAccount =
+-                    getAccountWithDatasetFromDefaultAccountAndState(
+-                            mDefaultAccountReader.getDefaultAccountAndState());
++                    getAccountWithDataSet(mDefaultAccountReader.getDefaultAccount());
+         }
+         return mDefaultAccount;
+     }
+ 
+-    private AccountWithDataSet getAccountWithDatasetFromDefaultAccountAndState(
+-            DefaultAccountAndState defaultAccountAndState) {
+-        switch (defaultAccountAndState.getState()) {
+-            case DefaultAccountAndState.DEFAULT_ACCOUNT_STATE_NOT_SET:
+-                return null;
+-            case DefaultAccountAndState.DEFAULT_ACCOUNT_STATE_LOCAL:
+-                return AccountWithDataSet.getLocalAccount(mContext);
+-            case DefaultAccountAndState.DEFAULT_ACCOUNT_STATE_CLOUD:
+-            case DefaultAccountAndState.DEFAULT_ACCOUNT_STATE_SIM:
+-                Account accountOrNull = defaultAccountAndState.getAccount();
+-                if (accountOrNull == null) {
+-                    return null;
+-                }
+-                return new AccountWithDataSet(accountOrNull.name, accountOrNull.type, null);
+-            default:
+-                return null;
++    private AccountWithDataSet getAccountWithDataSet(DefaultAccountCompat defaultAccount) {
++        if (defaultAccount.isLocal()) {
++            return AccountWithDataSet.getLocalAccount(mContext);
+         }
++        return defaultAccount.getAccountName() == null ? null
++                : new AccountWithDataSet(defaultAccount.getAccountName(),
++                        defaultAccount.getAccountType(), null);
+     }
+ 
+-    private boolean hasSetDefaultAccountPermission() {
+-        return mContext.checkSelfPermission(SET_DEFAULT_ACCOUNT_FOR_CONTACTS)
+-                == PackageManager.PERMISSION_GRANTED;
+-    }
+-
++    /** Standalone: only the system may set the phone's default account; the app forgets what it read. */
+     public void clearDefaultAccount() {
+-        if (setDefaultAccountAndState(DefaultAccountAndState.ofNotSet())) {
+-            mDefaultAccount = null;
+-        }
+-    }
+-
+-    @VisibleForTesting
+-    public boolean setDefaultAccountAndState(DefaultAccountAndState defaultAccountAndState) {
+-        if (hasSetDefaultAccountPermission()) {
+-            StrictMode.ThreadPolicy oldPolicy = StrictMode.getThreadPolicy();
+-            StrictMode.setThreadPolicy(
+-                    new StrictMode.ThreadPolicy.Builder(oldPolicy)
+-                            .permitDiskWrites()
+-                            .permitDiskReads()
+-                            .build());
+-            try {
+-                DefaultAccount.setDefaultAccountForNewContacts(
+-                        mContext.getContentResolver(), defaultAccountAndState);
+-            } finally {
+-                StrictMode.setThreadPolicy(oldPolicy);
+-            }
+-            return true;
+-        }
+-        return false;
++        mDefaultAccount = null;
+     }
+ 
+     public void setDefaultAccountForTest(AccountWithDataSet account) {
+@@ -288,8 +244,7 @@ public class ContactsPreferences implements OnSharedPreferenceChangeListener {
+ 
+     public boolean isDefaultAccountSet() {
+         return mDefaultAccount != null
+-                || mDefaultAccountReader.getDefaultAccountAndState().getState()
+-                        != DefaultAccountAndState.DEFAULT_ACCOUNT_STATE_NOT_SET;
++                || mDefaultAccountReader.getDefaultAccount().isSet();
+     }
+ 
+     /**
+@@ -396,7 +351,7 @@ public class ContactsPreferences implements OnSharedPreferenceChangeListener {
+     @VisibleForTesting
+     interface DefaultAccountReader {
+ 
+-        DefaultAccountAndState getDefaultAccountAndState();
++        DefaultAccountCompat getDefaultAccount();
+     }
+ 
+     private static class SystemDefaultAccountReader implements DefaultAccountReader {
+@@ -408,13 +363,12 @@ public class ContactsPreferences implements OnSharedPreferenceChangeListener {
+         }
+ 
+         @Override
+-        public DefaultAccountAndState getDefaultAccountAndState() {
++        public DefaultAccountCompat getDefaultAccount() {
+             StrictMode.ThreadPolicy oldPolicy = StrictMode.getThreadPolicy();
+             StrictMode.setThreadPolicy(
+                     new StrictMode.ThreadPolicy.Builder(oldPolicy).permitDiskReads().build());
+             try {
+-                return DefaultAccount.getDefaultAccountForNewContacts(
+-                        mContext.getContentResolver());
++                return DefaultAccountCompat.get(mContext);
+             } finally {
+                 StrictMode.setThreadPolicy(oldPolicy);
+             }

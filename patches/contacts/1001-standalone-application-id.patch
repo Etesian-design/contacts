@@ -1,0 +1,111 @@
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index db16cf1..b3d80bc 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -15,15 +15,7 @@
+ -->
+ 
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-          package="com.android.contacts"
+-          android:versionCode="10734"
+-          android:versionName="1.7.34">
+-
+-    <uses-sdk
+-        android:minSdkVersion="36"
+-        android:targetSdkVersion="36"/>
+-
+-    <original-package android:name="com.android.contacts"/>
++          package="com.android.contacts">
+ 
+     <!-- Contacts permission listed first because order determines
+          order that permissions are requested with some OEMs -->
+@@ -99,7 +91,7 @@
+             </intent-filter>
+ 
+             <intent-filter>
+-                <action android:name="com.android.contacts.action.LIST_CONTACTS"/>
++                <action android:name="${applicationId}.action.LIST_CONTACTS"/>
+ 
+                 <category android:name="android.intent.category.DEFAULT"/>
+                 <category android:name="android.intent.category.TAB"/>
+@@ -231,7 +223,7 @@
+             </intent-filter>
+ 
+             <intent-filter>
+-                <action android:name="com.android.contacts.action.JOIN_CONTACT"/>
++                <action android:name="${applicationId}.action.JOIN_CONTACT"/>
+                 <category android:name="android.intent.category.DEFAULT"/>
+             </intent-filter>
+         </activity>
+@@ -604,7 +596,7 @@
+ 
+         <provider
+             android:name="androidx.core.content.FileProvider"
+-            android:authorities="@string/contacts_file_provider_authority"
++            android:authorities="${applicationId}.files"
+             android:exported="false"
+             android:grantUriPermissions="true">
+             <meta-data
+diff --git a/res/values/donottranslate_config.xml b/res/values/donottranslate_config.xml
+index c4c0152..dcf1412 100644
+--- a/res/values/donottranslate_config.xml
++++ b/res/values/donottranslate_config.xml
+@@ -24,13 +24,13 @@
+     <string name="help_url_people_main"></string>
+ 
+     <!-- File Authority for the photo picker -->
+-    <string name="photo_file_provider_authority">com.android.contacts.files</string>
++    <string name="photo_file_provider_authority">com.bompotis.etesian.contacts.files</string>
+ 
+     <!-- File Authority for AOSP Contacts files -->
+-    <string name="contacts_file_provider_authority">com.android.contacts.files</string>
++    <string name="contacts_file_provider_authority">com.bompotis.etesian.contacts.files</string>
+ 
+     <!-- SDN Authority for carrier SDN -->
+-    <string name="contacts_sdn_provider_authority">com.android.contacts.sdn</string>
++    <string name="contacts_sdn_provider_authority">com.bompotis.etesian.contacts.sdn</string>
+ 
+     <!-- Flag indicating whether Contacts app is allowed to import contacts -->
+     <bool name="config_allow_import_from_vcf_file">true</bool>
+diff --git a/res/xml/shortcuts.xml b/res/xml/shortcuts.xml
+index 7ce90e6..b90aa47 100644
+--- a/res/xml/shortcuts.xml
++++ b/res/xml/shortcuts.xml
+@@ -23,7 +23,7 @@
+         <intent
+             android:action="android.intent.action.INSERT"
+             android:data="content://com.android.contacts/contacts"
+-            android:targetPackage="com.android.contacts"
++            android:targetPackage="com.bompotis.etesian.contacts"
+             android:targetClass="com.android.contacts.activities.ContactEditorActivity"/>
+     </shortcut>
+ </shortcuts>
+diff --git a/src/com/android/contacts/list/UiIntentActions.java b/src/com/android/contacts/list/UiIntentActions.java
+index b2157fb..6f8a5f2 100644
+--- a/src/com/android/contacts/list/UiIntentActions.java
++++ b/src/com/android/contacts/list/UiIntentActions.java
+@@ -32,13 +32,13 @@ public class UiIntentActions {
+      * The action for contacts list tab.
+      */
+     public static final String LIST_CONTACTS =
+-            "com.android.contacts.action.LIST_CONTACTS";
++            com.android.contacts.BuildConfig.APPLICATION_ID + ".action.LIST_CONTACTS";
+ 
+     /**
+      * The action for selecting multiple items (email, phone) from a list.
+      */
+     public static final String ACTION_SELECT_ITEMS =
+-            "com.android.contacts.action.ACTION_SELECT_ITEMS";
++            com.android.contacts.BuildConfig.APPLICATION_ID + ".action.ACTION_SELECT_ITEMS";
+ 
+     /**
+      * The action for the contacts list tab.
+@@ -127,7 +127,7 @@ public class UiIntentActions {
+      * The action for the "Join Contact" picker.
+      */
+     public static final String PICK_JOIN_CONTACT_ACTION =
+-            "com.android.contacts.action.JOIN_CONTACT";
++            com.android.contacts.BuildConfig.APPLICATION_ID + ".action.JOIN_CONTACT";
+ 
+     /**
+      * The action for the "strequent" contacts list tab. It first lists the starred
