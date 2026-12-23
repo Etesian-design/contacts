@@ -1,0 +1,7 @@
+# The upstream sources Etesian Contacts is built from, each at one commit. tools/fetch.sh fetches them into work/
+# and applies patches/<name>/*.patch in order. Nothing of upstream is stored in this repository.
+# name         commit                                    url                                                              [only this folder]
+contacts       28137197bf5b6a4e3baf9de36d52e0e471ac1d47  https://github.com/LineageOS/android_packages_apps_Contacts
+phonecommon    c024bf5d7505001a59c904e96cd1b9b70dce31b3  https://android.googlesource.com/platform/packages/apps/PhoneCommon
+vcard          e33e498766f7860fb58fca9f2757123ec78c983e  https://android.googlesource.com/platform/frameworks/opt/vcard
+frameworks-ex  4080c2d3e5a6387e0d064ce5744d56fc6a7c9bb7  https://android.googlesource.com/platform/frameworks/ex          common
