@@ -1,0 +1,97 @@
+diff --git a/res/layout/quickcontact_title_and_phoneticname.xml b/res/layout/quickcontact_title_and_phoneticname.xml
+index 350c5e9..4303f7a 100644
+--- a/res/layout/quickcontact_title_and_phoneticname.xml
++++ b/res/layout/quickcontact_title_and_phoneticname.xml
+@@ -26,7 +26,7 @@
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:layout_gravity="top|start"
+-        android:textColor="@color/actionbar_text_color"
++        android:textColor="@color/n9_card_header_text"
+         android:maxLines="@integer/quickcontact_title_lines"
+         android:textSize="@dimen/quickcontact_maximum_title_size"
+         android:textAlignment="viewStart"
+@@ -38,7 +38,7 @@
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:layout_below="@+id/large_title"
+-        android:textColor="@color/actionbar_text_color"
++        android:textColor="@color/n9_card_header_text"
+         android:maxLines="@integer/quickcontact_title_lines"
+         android:textSize="@dimen/quickcontact_maximum_phonetic_name_size"
+         android:textAlignment="viewStart"
+diff --git a/res/values-v27/styles.xml b/res/values-v27/styles.xml
+index a7b6719..ca9f214 100644
+--- a/res/values-v27/styles.xml
++++ b/res/values-v27/styles.xml
+@@ -50,6 +50,7 @@
+         <!-- Popup menu -->
+         <item name="android:popupMenuStyle">@style/PopupMenuStyle</item>
+         <item name="android:navigationBarColor">@color/navigation_bar_bg</item>
++        <item name="android:windowLightStatusBar">@bool/n9_light_bars</item>
+         <item name="android:windowLightNavigationBar">@bool/n9_light_bars</item>
+     </style>
+ 
+@@ -118,6 +119,7 @@
+         <item name="android:popupMenuStyle">@style/PopupMenuStyleAppCompat</item>
+         <item name="popupMenuStyle">@style/PopupMenuStyleAppCompat</item>
+         <item name="android:navigationBarColor">@color/navigation_bar_bg</item>
++        <item name="android:windowLightStatusBar">@bool/n9_light_bars</item>
+         <item name="android:windowLightNavigationBar">@bool/n9_light_bars</item>
+     </style>
+ 
+diff --git a/res/values/colors.xml b/res/values/colors.xml
+index 6848fef..0939071 100644
+--- a/res/values/colors.xml
++++ b/res/values/colors.xml
+@@ -259,6 +259,8 @@
+     <color name="n9_blue">#00A5E5</color>
+     <color name="n9_green">#62AE2E</color>
+     <color name="n9_card_header_top">#2E2E2E</color>
++    <!-- on that header, which is dark in the light look too -->
++    <color name="n9_card_header_text">#FFFFFF</color>
+     <color name="n9_card_header_bottom">#141414</color>
+     <!-- Engraved section rule: a dark line over a light one -->
+     <color name="n9_section_rule">#C8C8C8</color>
+diff --git a/res/values/styles.xml b/res/values/styles.xml
+index 25873b7..c4121d5 100644
+--- a/res/values/styles.xml
++++ b/res/values/styles.xml
+@@ -39,6 +39,12 @@
+         <item name="android:actionBarItemBackground">
+             @drawable/item_background_material_borderless_dark
+         </item>
++        <item name="android:actionOverflowButtonStyle">@style/N9CardOverflow</item>
++    </style>
++
++    <!-- The menu button on the contact card's dark header -->
++    <style name="N9CardOverflow" parent="@style/ContactsActionBarOverflowQP">
++        <item name="android:tint">@color/n9_card_header_text</item>
+     </style>
+ 
+     <style name="PeopleTheme" parent="@android:style/Theme.Material.Light.DarkActionBar">
+diff --git a/src/com/android/contacts/activities/ContactSelectionActivity.java b/src/com/android/contacts/activities/ContactSelectionActivity.java
+index 80351e4..d9eee10 100644
+--- a/src/com/android/contacts/activities/ContactSelectionActivity.java
++++ b/src/com/android/contacts/activities/ContactSelectionActivity.java
+@@ -154,6 +154,8 @@ public class ContactSelectionActivity extends AppCompatContactsActivity
+         MoreContactUtils.setupEdgeToEdge(
+                 this, new EdgeToEdgeInsetHandler(findViewById(R.id.toolbar_frame)));
+         setSupportActionBar(mToolbar);
++        // N9 look: this bar is light, unlike the main list's, which the same toolbar is drawn for.
++        mToolbar.setTitleTextColor(ContextCompat.getColor(this, R.color.actionbar_text_color));
+ 
+         // Add a shadow under the toolbar.
+         ViewUtil.addRectangularOutlineProvider(findViewById(R.id.toolbar_parent), getResources());
+diff --git a/src/com/android/contacts/activities/LicenseActivity.java b/src/com/android/contacts/activities/LicenseActivity.java
+index e279a91..03dc573 100644
+--- a/src/com/android/contacts/activities/LicenseActivity.java
++++ b/src/com/android/contacts/activities/LicenseActivity.java
+@@ -34,6 +34,7 @@ public class LicenseActivity extends AppCompatActivity {
+     protected void onCreate(Bundle savedInstanceState) {
+         super.onCreate(savedInstanceState);
+         setContentView(R.layout.licenses);
++        com.android.contacts.MoreContactUtils.setupEdgeToEdge(this, null);
+         mWebView = (WebView) findViewById(R.id.webview);
+         mWebView.loadUrl(LICENSE_FILE);
+         final ActionBar actionBar = getSupportActionBar();
