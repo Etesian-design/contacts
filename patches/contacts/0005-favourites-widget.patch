@@ -27,7 +27,7 @@ index 97676e3..e760aae 100644
              android:exported="false"/>
 diff --git a/res/layout/etesian_widget_favorites_preview.xml b/res/layout/etesian_widget_favorites_preview.xml
 new file mode 100644
-index 0000000..381900e
+index 0000000..7ab7ec8
 --- /dev/null
 +++ b/res/layout/etesian_widget_favorites_preview.xml
 @@ -0,0 +1,133 @@
@@ -48,19 +48,19 @@ index 0000000..381900e
 +            android:background="@android:color/transparent"
 +            android:gravity="center_vertical"
 +            android:orientation="horizontal"
-+            android:paddingStart="16dp"
-+            android:paddingEnd="16dp">
++            android:paddingStart="14dp"
++            android:paddingEnd="14dp">
 +            <TextView
 +                android:text="@string/etesian_widget_favorites"
 +                android:layout_width="0dp"
 +                android:layout_height="wrap_content"
 +                android:layout_weight="1"
 +                android:ellipsize="end"
-+                android:fontFamily="sans-serif-light"
++                android:textStyle="bold"
 +                android:singleLine="true"
 +                android:textAlignment="viewStart"
 +                android:textColor="@color/etesian_list_widget_text_light"
-+                android:textSize="22sp" />
++                android:textSize="18sp" />
 +        </LinearLayout>
 +        <ImageView
 +            android:layout_width="match_parent"
