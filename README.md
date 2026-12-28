@@ -16,6 +16,7 @@ fetches upstream, applies them and makes the app. It holds no copy of upstream.
 - Contacts of every account on the phone, or only the accounts you choose
 - Import from vCard files and SIM cards, export and sharing as vCard
 - Home screen shortcuts to a contact, a call or a message
+- A home screen widget with your favourites
 
 ## Using it on a phone that is not Etesian
 

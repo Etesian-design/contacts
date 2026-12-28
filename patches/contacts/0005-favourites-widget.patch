@@ -1,0 +1,276 @@
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index 97676e3..e760aae 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -336,6 +336,22 @@
+             </intent-filter>
+         </activity>
+ 
++        <!-- Etesian: the starred contacts on the home screen -->
++        <receiver
++            android:name=".widget.FavoritesWidget"
++            android:exported="false"
++            android:label="@string/etesian_widget_favorites">
++            <intent-filter>
++                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
++                <action android:name="android.intent.action.TIME_SET" />
++                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
++                <action android:name="android.intent.action.LOCALE_CHANGED" />
++            </intent-filter>
++            <meta-data
++                android:name="android.appwidget.provider"
++                android:resource="@xml/etesian_widget_favorites" />
++        </receiver>
++
+         <receiver
+             android:name=".quickcontact.QuickContactBroadcastReceiver"
+             android:exported="false"/>
+diff --git a/res/layout/etesian_widget_favorites_preview.xml b/res/layout/etesian_widget_favorites_preview.xml
+new file mode 100644
+index 0000000..381900e
+--- /dev/null
++++ b/res/layout/etesian_widget_favorites_preview.xml
+@@ -0,0 +1,133 @@
++<?xml version="1.0" encoding="utf-8"?>
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:id="@android:id/background"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent"
++    android:background="@drawable/etesian_list_widget_light"
++    android:clipToOutline="true">
++    <LinearLayout
++        android:layout_width="match_parent"
++        android:layout_height="match_parent"
++        android:orientation="vertical">
++        <LinearLayout
++            android:layout_width="match_parent"
++            android:layout_height="48dp"
++            android:background="@android:color/transparent"
++            android:gravity="center_vertical"
++            android:orientation="horizontal"
++            android:paddingStart="16dp"
++            android:paddingEnd="16dp">
++            <TextView
++                android:text="@string/etesian_widget_favorites"
++                android:layout_width="0dp"
++                android:layout_height="wrap_content"
++                android:layout_weight="1"
++                android:ellipsize="end"
++                android:fontFamily="sans-serif-light"
++                android:singleLine="true"
++                android:textAlignment="viewStart"
++                android:textColor="@color/etesian_list_widget_text_light"
++                android:textSize="22sp" />
++        </LinearLayout>
++        <ImageView
++            android:layout_width="match_parent"
++            android:layout_height="2dp"
++            android:importantForAccessibility="no"
++            android:scaleType="fitXY"
++            android:src="@drawable/etesian_list_widget_rule_light" />
++        <FrameLayout
++            android:layout_width="match_parent"
++            android:layout_height="0dp"
++            android:layout_weight="1">
++            <LinearLayout
++                android:layout_width="match_parent"
++                android:layout_height="match_parent"
++                android:orientation="horizontal">
++<LinearLayout
++    android:layout_width="0dp"
++    android:layout_weight="1"
++    android:layout_height="wrap_content"
++    android:background="@android:color/transparent"
++    android:gravity="center_horizontal"
++    android:orientation="vertical"
++    android:paddingStart="4dp"
++    android:paddingTop="8dp"
++    android:paddingEnd="4dp"
++    android:paddingBottom="8dp">
++    <ImageView
++        android:src="@drawable/quantum_ic_person_vd_theme_24"
++                    android:tint="#6E6E6E"
++        android:layout_width="56dp"
++        android:layout_height="56dp"
++        android:importantForAccessibility="no" />
++    <TextView
++        android:text="@string/etesian_widget_sample_1"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:layout_marginTop="4dp"
++        android:ellipsize="end"
++        android:gravity="center"
++        android:singleLine="true"
++        android:textColor="@color/etesian_list_widget_text_light"
++        android:textSize="13sp" />
++</LinearLayout>
++<LinearLayout
++    android:layout_width="0dp"
++    android:layout_weight="1"
++    android:layout_height="wrap_content"
++    android:background="@android:color/transparent"
++    android:gravity="center_horizontal"
++    android:orientation="vertical"
++    android:paddingStart="4dp"
++    android:paddingTop="8dp"
++    android:paddingEnd="4dp"
++    android:paddingBottom="8dp">
++    <ImageView
++        android:src="@drawable/quantum_ic_person_vd_theme_24"
++                    android:tint="#6E6E6E"
++        android:layout_width="56dp"
++        android:layout_height="56dp"
++        android:importantForAccessibility="no" />
++    <TextView
++        android:text="@string/etesian_widget_sample_2"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:layout_marginTop="4dp"
++        android:ellipsize="end"
++        android:gravity="center"
++        android:singleLine="true"
++        android:textColor="@color/etesian_list_widget_text_light"
++        android:textSize="13sp" />
++</LinearLayout>
++<LinearLayout
++    android:layout_width="0dp"
++    android:layout_weight="1"
++    android:layout_height="wrap_content"
++    android:background="@android:color/transparent"
++    android:gravity="center_horizontal"
++    android:orientation="vertical"
++    android:paddingStart="4dp"
++    android:paddingTop="8dp"
++    android:paddingEnd="4dp"
++    android:paddingBottom="8dp">
++    <ImageView
++        android:src="@drawable/quantum_ic_person_vd_theme_24"
++                    android:tint="#6E6E6E"
++        android:layout_width="56dp"
++        android:layout_height="56dp"
++        android:importantForAccessibility="no" />
++    <TextView
++        android:text="@string/etesian_widget_sample_3"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:layout_marginTop="4dp"
++        android:ellipsize="end"
++        android:gravity="center"
++        android:singleLine="true"
++        android:textColor="@color/etesian_list_widget_text_light"
++        android:textSize="13sp" />
++</LinearLayout>
++            </LinearLayout>
++        </FrameLayout>
++    </LinearLayout>
++</FrameLayout>
+diff --git a/res/values/etesian_widget.xml b/res/values/etesian_widget.xml
+new file mode 100644
+index 0000000..a0109ae
+--- /dev/null
++++ b/res/values/etesian_widget.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="etesian_widget_favorites">Favourites</string>
++    <string name="etesian_widget_favorites_about">The contacts you starred</string>
++    <string name="etesian_widget_favorites_none">No favourites yet. Star a contact to see it here.</string>
++    <string name="etesian_widget_favorites_permission">Tap to open Contacts and allow it to read your contacts</string>
++    <string name="etesian_widget_sample_1">Anna</string>
++    <string name="etesian_widget_sample_2">Nikos</string>
++    <string name="etesian_widget_sample_3">Maria</string>
++</resources>
+diff --git a/res/xml/etesian_widget_favorites.xml b/res/xml/etesian_widget_favorites.xml
+new file mode 100644
+index 0000000..b06ad95
+--- /dev/null
++++ b/res/xml/etesian_widget_favorites.xml
+@@ -0,0 +1,14 @@
++<?xml version="1.0" encoding="utf-8"?>
++<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
++    android:description="@string/etesian_widget_favorites_about"
++    android:initialLayout="@layout/etesian_grid_widget"
++    android:minWidth="250dp"
++    android:minHeight="150dp"
++    android:minResizeWidth="110dp"
++    android:minResizeHeight="56dp"
++    android:previewLayout="@layout/etesian_widget_favorites_preview"
++    android:resizeMode="horizontal|vertical"
++    android:targetCellWidth="4"
++    android:targetCellHeight="2"
++    android:updatePeriodMillis="0"
++    android:widgetCategory="home_screen" />
+diff --git a/src/com/android/contacts/widget/FavoritesWidget.kt b/src/com/android/contacts/widget/FavoritesWidget.kt
+new file mode 100644
+index 0000000..ea45af9
+--- /dev/null
++++ b/src/com/android/contacts/widget/FavoritesWidget.kt
+@@ -0,0 +1,68 @@
++/*
++ * SPDX-FileCopyrightText: 2026 Etesian
++ * SPDX-License-Identifier: Apache-2.0
++ */
++package com.android.contacts.widget
++
++import android.Manifest
++import android.content.ContentUris
++import android.content.Context
++import android.content.Intent
++import android.content.pm.PackageManager
++import android.graphics.Bitmap
++import android.graphics.BitmapFactory
++import android.graphics.Canvas
++import android.net.Uri
++import android.provider.ContactsContract
++import android.provider.ContactsContract.Contacts
++import com.android.contacts.R
++import com.android.contacts.activities.PeopleActivity
++import com.android.contacts.lettertiles.LetterTileDrawable
++import com.android.contacts.quickcontact.QuickContactActivity
++import com.bompotis.etesian.widgets.EtesianWidget
++
++/** Etesian: the home screen's widget with the starred contacts, as pictures. A tap opens the contact. */
++class FavoritesWidget : EtesianWidget() {
++    override val job = 21 // beside ContactsJobService's
++
++    override fun watched(ctx: Context): List<Uri> = if (allowed(ctx)) listOf(ContactsContract.AUTHORITY_URI) else emptyList()
++
++    private fun allowed(ctx: Context) = ctx.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
++
++    override fun content(ctx: Context) = Content(
++        title = ctx.getString(R.string.etesian_widget_favorites),
++        empty = ctx.getString(if (allowed(ctx)) R.string.etesian_widget_favorites_none else R.string.etesian_widget_favorites_permission),
++        items = if (allowed(ctx)) starred(ctx) else emptyList(),
++        open = Intent(ctx, PeopleActivity::class.java).setAction(Intent.ACTION_MAIN),
++        item = Intent(ctx, QuickContactActivity::class.java).setAction(Intent.ACTION_VIEW),
++        grid = true)
++
++    private fun starred(ctx: Context): List<Item> {
++        val out = ArrayList<Item>()
++        ctx.contentResolver.query(Contacts.CONTENT_URI, arrayOf(Contacts._ID, Contacts.LOOKUP_KEY, Contacts.DISPLAY_NAME_PRIMARY, Contacts.PHOTO_ID),
++            "${Contacts.STARRED}=1", null, Contacts.SORT_KEY_PRIMARY)?.use { c ->
++            while (c.moveToNext() && out.size < MOST) {
++                val id = c.getLong(0)
++                val key = c.getString(1) ?: continue
++                val name = c.getString(2).orEmpty().ifEmpty { ctx.getString(R.string.missing_name) }
++                val picture = if (c.isNull(3)) null else photo(ctx, id)
++                out += Item(name, open = Intent().setData(Contacts.getLookupUri(id, key)), picture = squircle(ctx, picture ?: letter(ctx, name, key), SIZE))
++            }
++        }
++        return out
++    }
++
++    private fun photo(ctx: Context, id: Long): Bitmap? = runCatching {
++        Contacts.openContactPhotoInputStream(ctx.contentResolver, ContentUris.withAppendedId(Contacts.CONTENT_URI, id), false)?.use { BitmapFactory.decodeStream(it) }
++    }.getOrNull()
++
++    /** The letter and colour the contact has in the app's list. */
++    private fun letter(ctx: Context, name: String, key: String): Bitmap {
++        val px = (SIZE * ctx.resources.displayMetrics.density).toInt()
++        return Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888).also {
++            LetterTileDrawable(ctx.resources).setLetterAndColorFromContactDetails(name, key).apply { setBounds(0, 0, px, px) }.draw(Canvas(it))
++        }
++    }
++
++    private companion object { const val SIZE = 56 }
++}

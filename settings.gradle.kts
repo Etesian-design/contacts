@@ -48,6 +48,7 @@ if (providers.gradleProperty("publishedUi").orNull == null && File(uiDir, "setti
             substitute(module("com.bompotis.etesian:ui-toolbar")).using(project(":toolbar"))
             substitute(module("com.bompotis.etesian:ui-controls")).using(project(":controls"))
             substitute(module("com.bompotis.etesian:ui-theme")).using(project(":theme"))
+            substitute(module("com.bompotis.etesian:ui-widgets")).using(project(":widgets"))
             substitute(module("com.bompotis.etesian:ui-fastscroll")).using(project(":fastscroll"))
         }
     }
