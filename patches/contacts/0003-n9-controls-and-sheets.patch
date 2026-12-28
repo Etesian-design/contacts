@@ -14,6 +14,19 @@ index 0000000..ab59bdd
 +    <item><shape><solid android:color="#FFC8C6CA" /></shape></item>
 +    <item android:bottom="1dp"><shape><gradient android:angle="270" android:startColor="#FFEEEDEF" android:endColor="#FFE2E0E4" /></shape></item>
 +</layer-list>
+diff --git a/res/layout-v23/edit_spinner.xml b/res/layout-v23/edit_spinner.xml
+index 37015f7..e015396 100644
+--- a/res/layout-v23/edit_spinner.xml
++++ b/res/layout-v23/edit_spinner.xml
+@@ -20,7 +20,7 @@
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:id="@+id/spinner"
+     android:layout_gravity="bottom|start"
+-    style="@android:style/Widget.Material.Spinner.Underlined"
++    style="@android:style/Widget.Material.Spinner"
+     android:layout_width="wrap_content"
+     android:layout_height="@dimen/editor_min_line_item_height"
+     android:paddingBottom="0dp"
 diff --git a/res/layout/contact_editor_activity.xml b/res/layout/contact_editor_activity.xml
 index 5843a58..7e00cec 100644
 --- a/res/layout/contact_editor_activity.xml
@@ -30,6 +43,41 @@ index 5843a58..7e00cec 100644
          app:title="@string/contact_editor_title_existing_contact" />
  
      <fragment
+diff --git a/res/layout/contacts_unavailable_fragment_content.xml b/res/layout/contacts_unavailable_fragment_content.xml
+index 859112d..115073b 100644
+--- a/res/layout/contacts_unavailable_fragment_content.xml
++++ b/res/layout/contacts_unavailable_fragment_content.xml
+@@ -36,7 +36,7 @@
+         android:layout_marginTop="@dimen/contacts_no_account_empty_text_padding_top"
+         android:text="@string/noContacts" />
+ 
+-    <Button
++    <com.android.contacts.widget.N9Button
+         android:id="@+id/add_account_button"
+         style="@style/NoAccountViewButtonStyle"
+         android:layout_width="match_parent"
+@@ -44,7 +44,7 @@
+         android:layout_marginTop="@dimen/contacts_no_account_empty_button_padding_top"
+         android:text="@string/contacts_unavailable_add_account" />
+ 
+-    <Button
++    <com.android.contacts.widget.N9Button
+         android:id="@+id/import_contacts_button"
+         style="@style/NoAccountViewButtonStyle"
+         android:layout_width="match_parent"
+diff --git a/res/layout/edit_spinner.xml b/res/layout/edit_spinner.xml
+index b1c879c..be9ca30 100644
+--- a/res/layout/edit_spinner.xml
++++ b/res/layout/edit_spinner.xml
+@@ -20,7 +20,7 @@
+     xmlns:android="http://schemas.android.com/apk/res/android"
+     android:id="@+id/spinner"
+     android:layout_gravity="bottom|start"
+-    style="@android:style/Widget.Material.Spinner.Underlined"
++    style="@android:style/Widget.Material.Spinner"
+     android:layout_width="wrap_content"
+     android:layout_height="@dimen/editor_min_line_item_height"
+     android:paddingBottom="0dp"
 diff --git a/res/layout/editor_save_button.xml b/res/layout/editor_save_button.xml
 index 024ddcb..5e89ddc 100644
 --- a/res/layout/editor_save_button.xml
@@ -48,6 +96,58 @@ index 024ddcb..5e89ddc 100644
 +    android:textColor="@android:color/white"
 +    android:textSize="15sp">
  </Button>
+diff --git a/res/layout/empty_account_view.xml b/res/layout/empty_account_view.xml
+index 2de0212..4f0a9d4 100644
+--- a/res/layout/empty_account_view.xml
++++ b/res/layout/empty_account_view.xml
+@@ -25,7 +25,7 @@
+         android:text="@string/emptyAccount"
+         style="@style/EmptyStateTextStyle"/>
+ 
+-    <Button
++    <com.android.contacts.widget.N9Button
+         android:id="@+id/add_contact_button"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+diff --git a/res/layout/empty_group_view.xml b/res/layout/empty_group_view.xml
+index cf10e76..5d52dd6 100644
+--- a/res/layout/empty_group_view.xml
++++ b/res/layout/empty_group_view.xml
+@@ -40,7 +40,7 @@
+         android:text="@string/emptyGroup"
+         style="@style/EmptyStateTextStyle"/>
+ 
+-    <Button
++    <com.android.contacts.widget.N9Button
+         android:id="@+id/add_member_button"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+diff --git a/res/layout/empty_home_view.xml b/res/layout/empty_home_view.xml
+index 65ac1f2..0daf3c5 100644
+--- a/res/layout/empty_home_view.xml
++++ b/res/layout/empty_home_view.xml
+@@ -25,7 +25,7 @@
+         android:text="@string/emptyMainList"
+         style="@style/EmptyStateTextStyle"/>
+ 
+-    <Button
++    <com.android.contacts.widget.N9Button
+         android:id="@+id/add_contact_button"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+diff --git a/res/layout/fragment_sim_import.xml b/res/layout/fragment_sim_import.xml
+index bea50d1..caa1927 100644
+--- a/res/layout/fragment_sim_import.xml
++++ b/res/layout/fragment_sim_import.xml
+@@ -35,7 +35,7 @@
+             app:navigationIcon="@drawable/quantum_ic_close_vd_theme_24"
+             app:title="@string/sim_import_title_none_selected">
+ 
+-            <Button
++            <com.android.contacts.widget.N9Button
+                 android:id="@+id/import_button"
+                 style="@style/Widget.AppCompat.Button.Borderless"
+                 android:layout_width="wrap_content"
 diff --git a/res/values/etesian_sheet.xml b/res/values/etesian_sheet.xml
 new file mode 100644
 index 0000000..a937665
@@ -60,6 +160,33 @@ index 0000000..a937665
 +    <dimen name="etesian_sheet_edge">12dp</dimen>
 +    <item name="etesian_cancel" type="id" />
 +</resources>
+diff --git a/res/values/styles.xml b/res/values/styles.xml
+index c4121d5..ab20bb9 100644
+--- a/res/values/styles.xml
++++ b/res/values/styles.xml
+@@ -357,7 +357,7 @@
+         <item name="android:layout_height">wrap_content</item>
+     </style>
+ 
+-    <style name="SpinnerButtonStyle" parent="@android:style/Widget.Material.Spinner.Underlined">
++    <style name="SpinnerButtonStyle" parent="@android:style/Widget.Material.Spinner">
+         <!-- When applying the spinner style to a Button we need to disable the shadow animation
+             on the button since the spinner background is transparent. Otherwise the spinner-button
+             will look ridiculous. -->
+@@ -447,11 +447,9 @@
+     </style>
+ 
+     <!-- Add contacts button style for empty states. -->
+-    <style name="AddContactsButtonStyle" parent="@style/Widget.AppCompat.Button.Borderless">
++    <style name="AddContactsButtonStyle" parent="@style/Widget.AppCompat.Button">
+         <item name="android:textSize">16sp</item>
+-        <item name="android:textColor">@color/primary_color</item>
+-        <item name="android:fontFamily">sans-serif-medium</item>
+-        <item name="android:textAllCaps">true</item>
++        <item name="android:textAllCaps">false</item>
+     </style>
+ 
+     <!-- N9 look: grey fast-scroll letters (the preview background attrs are private) -->
 diff --git a/src/com/android/contacts/ContactsApplication.java b/src/com/android/contacts/ContactsApplication.java
 index 1507ace..55cdc16 100644
 --- a/src/com/android/contacts/ContactsApplication.java
@@ -74,6 +201,24 @@ index 1507ace..55cdc16 100644
  
          if (Log.isLoggable(Constants.PERFORMANCE_TAG, Log.DEBUG)) {
              Log.d(Constants.PERFORMANCE_TAG, "ContactsApplication.onCreate start");
+diff --git a/src/com/android/contacts/activities/ActionBarAdapter.java b/src/com/android/contacts/activities/ActionBarAdapter.java
+index 06469f2..f54f3e8 100644
+--- a/src/com/android/contacts/activities/ActionBarAdapter.java
++++ b/src/com/android/contacts/activities/ActionBarAdapter.java
+@@ -335,7 +335,12 @@ public class ActionBarAdapter implements OnCloseListener {
+             newFlags |= ActionBar.DISPLAY_SHOW_TITLE;
+             mToolbar.setContentInsetsRelative(mMaxToolbarContentInsetStart,
+                     mToolbar.getContentInsetEnd());
+-            mToolbar.setNavigationIcon(R.drawable.quantum_ic_menu_vd_theme_24);
++            // N9 look: Back and the menu are on the bar at the bottom.
++            if (com.bompotis.etesian.toolbar.EtesianToolbar.isAvailable(mActivity)) {
++                mToolbar.setNavigationIcon(null);
++            } else {
++                mToolbar.setNavigationIcon(R.drawable.quantum_ic_menu_vd_theme_24);
++            }
+         } else {
+             mToolbar.setNavigationIcon(null);
+         }
 diff --git a/src/com/android/contacts/activities/ContactEditorActivity.java b/src/com/android/contacts/activities/ContactEditorActivity.java
 index a27e7e7..083ef52 100644
 --- a/src/com/android/contacts/activities/ContactEditorActivity.java
@@ -151,7 +296,7 @@ index 03dc573..f899a77 100644
      }
  
 diff --git a/src/com/android/contacts/activities/PeopleActivity.java b/src/com/android/contacts/activities/PeopleActivity.java
-index 6671f46..d5c689c 100644
+index 6671f46..0eea3fa 100644
 --- a/src/com/android/contacts/activities/PeopleActivity.java
 +++ b/src/com/android/contacts/activities/PeopleActivity.java
 @@ -700,6 +700,24 @@ public class PeopleActivity extends AppCompatContactsActivity implements
@@ -207,7 +352,7 @@ index 6671f46..d5c689c 100644
  
      /** The toolbar's menu as the N9 sheet, plus the drawer's contents (it has no button of its own). */
      private void showN9Menu() {
-@@ -722,6 +755,7 @@ public class PeopleActivity extends AppCompatContactsActivity implements
+@@ -722,14 +755,19 @@ public class PeopleActivity extends AppCompatContactsActivity implements
          final android.view.Menu menu = mToolbar.getMenu();
          if (menu.findItem(N9_MENU_DRAWER) == null) {
              menu.add(android.view.Menu.NONE, N9_MENU_DRAWER, 1000, R.string.n9_menu_labels_accounts);
@@ -215,20 +360,65 @@ index 6671f46..d5c689c 100644
          }
          com.bompotis.etesian.toolbar.EtesianMenu.show(this, menu, item -> {
              if (item.getItemId() == N9_MENU_DRAWER) {
-@@ -729,7 +763,12 @@ public class PeopleActivity extends AppCompatContactsActivity implements
-                 mDrawerLayout.openDrawer(androidx.core.view.GravityCompat.START);
+-                mDrawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED);
+-                mDrawerLayout.openDrawer(androidx.core.view.GravityCompat.START);
++                mDrawerFragment.showAsMenu();
++                return true;
++            }
++            if (item.getItemId() == N9_MENU_SETTINGS) {
++                onOpenSettings();
                  return true;
              }
 -            return onOptionsItemSelected(item);
-+            if (item.getItemId() == N9_MENU_SETTINGS) {
-+                onOpenSettings();
-+                return true;
-+            }
 +            // the lists' own items too, which the activity does not know
 +            return menu.performIdentifierAction(item.getItemId(), 0);
          });
      }
  
+diff --git a/src/com/android/contacts/drawer/DrawerFragment.java b/src/com/android/contacts/drawer/DrawerFragment.java
+index 2bcfa25..22bf6a7 100644
+--- a/src/com/android/contacts/drawer/DrawerFragment.java
++++ b/src/com/android/contacts/drawer/DrawerFragment.java
+@@ -37,6 +37,7 @@ import android.widget.AdapterView;
+ import android.widget.AdapterView.OnItemClickListener;
+ import android.widget.FrameLayout;
+ import android.widget.ListView;
++import android.widget.TextView;
+ 
+ import com.android.contacts.GroupListLoader;
+ import com.android.contacts.R;
+@@ -295,6 +296,31 @@ public class DrawerFragment extends Fragment implements AccountsListener {
+         }
+     };
+ 
++    /** N9 look: what the drawer holds, as the sheet that rises over the bottom bar. */
++    public void showAsMenu() {
++        final android.widget.PopupMenu holder =
++                new android.widget.PopupMenu(getActivity(), mDrawerListView);
++        for (int i = 0; i < mDrawerAdapter.getCount(); i++) {
++            final int id = mDrawerAdapter.getItem(i).id;
++            final View row = mDrawerAdapter.getView(i, null, mDrawerListView);
++            final TextView title = row.findViewById(R.id.title);
++            // no headings; the settings are in the menu this one opens from
++            if (title == null || mDrawerAdapter.getItem(i) instanceof DrawerAdapter.HeaderItem
++                    || id == R.id.nav_settings) continue;
++            final android.view.MenuItem item =
++                    holder.getMenu().add(android.view.Menu.NONE, i, i, title.getText());
++            final TextView summary = row.findViewById(R.id.summary);
++            if (summary != null && summary.length() > 0) item.setTitleCondensed(summary.getText());
++        }
++        com.bompotis.etesian.toolbar.EtesianMenu.show(getActivity(), holder.getMenu(), item -> {
++            final int i = item.getItemId();
++            if (i >= mDrawerAdapter.getCount()) return true;
++            mOnDrawerItemClickListener.onItemClick(mDrawerListView,
++                    mDrawerAdapter.getView(i, null, mDrawerListView), i, mDrawerAdapter.getItemId(i));
++            return true;
++        });
++    }
++
+     public void setNavigationItemChecked(ContactsView contactsView) {
+         mCurrentContactsView = contactsView;
+         if (mDrawerAdapter != null) {
 diff --git a/src/com/android/contacts/editor/ContactEditorFragment.java b/src/com/android/contacts/editor/ContactEditorFragment.java
 index d7d164f..4ba4624 100755
 --- a/src/com/android/contacts/editor/ContactEditorFragment.java
@@ -340,3 +530,35 @@ index c373d26..39864b8 100644
          if (mContactData != null) {
              final MenuItem starredMenuItem = menu.findItem(R.id.menu_star);
              ContactDisplayUtils.configureStarredMenuItem(
+diff --git a/src/com/android/contacts/widget/N9Button.java b/src/com/android/contacts/widget/N9Button.java
+new file mode 100644
+index 0000000..60b3621
+--- /dev/null
++++ b/src/com/android/contacts/widget/N9Button.java
+@@ -0,0 +1,26 @@
++package com.android.contacts.widget;
++
++import android.content.Context;
++import android.graphics.Typeface;
++import android.util.AttributeSet;
++import android.widget.Button;
++
++import com.bompotis.etesian.controls.EtesianControls;
++
++/** N9 look: a page's own button, grey with squircle-half ends. */
++public class N9Button extends Button {
++    public N9Button(Context context, AttributeSet attrs) {
++        super(context, attrs);
++        final float d = getResources().getDisplayMetrics().density;
++        setBackground(EtesianControls.button(context, 0xFFF0F0F1));
++        setBackgroundTintList(null);
++        setStateListAnimator(null);
++        setElevation(0);
++        setAllCaps(false);
++        setTextColor(0xFF000000);
++        setTypeface(Typeface.create(getTypeface(), Typeface.BOLD));
++        setMinHeight(Math.round(44 * d));
++        setMinimumHeight(Math.round(44 * d));
++        setPaddingRelative(Math.round(20 * d), 0, Math.round(20 * d), 0);
++    }
++}
