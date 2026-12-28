@@ -1,0 +1,12 @@
+diff --git a/AndroidManifest.xml b/AndroidManifest.xml
+index db16cf1..97676e3 100644
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -66,6 +66,7 @@
+ 
+     <application
+         android:name="com.android.contacts.ContactsApplication"
++        android:enableOnBackInvokedCallback="false"
+         android:hardwareAccelerated="true"
+         android:icon="@mipmap/ic_launcher"
+         android:label="@string/applicationLabel"
