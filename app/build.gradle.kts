@@ -76,6 +76,7 @@ dependencies {
     implementation(libs.libphonenumber)
     implementation(libs.phonenumber.geocoder)
     implementation(libs.etesian.ui.toolbar)
+    implementation(libs.etesian.ui.controls)
     implementation(libs.etesian.ui.theme)
     implementation(libs.etesian.ui.fastscroll)
 

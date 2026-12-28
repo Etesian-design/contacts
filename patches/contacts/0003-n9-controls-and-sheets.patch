@@ -1,0 +1,342 @@
+diff --git a/res/drawable/etesian_sheet_header.xml b/res/drawable/etesian_sheet_header.xml
+new file mode 100644
+index 0000000..ab59bdd
+--- /dev/null
++++ b/res/drawable/etesian_sheet_header.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++    SPDX-FileCopyrightText: 2026 The LineageOS Project
++    SPDX-License-Identifier: Apache-2.0
++-->
++<!-- N9 sheet header: light grey gradient with a rule at the bottom. -->
++<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
++    <item><shape><solid android:color="#FFC8C6CA" /></shape></item>
++    <item android:bottom="1dp"><shape><gradient android:angle="270" android:startColor="#FFEEEDEF" android:endColor="#FFE2E0E4" /></shape></item>
++</layer-list>
+diff --git a/res/layout/contact_editor_activity.xml b/res/layout/contact_editor_activity.xml
+index 5843a58..7e00cec 100644
+--- a/res/layout/contact_editor_activity.xml
++++ b/res/layout/contact_editor_activity.xml
+@@ -27,10 +27,8 @@
+         style="@style/EditorActionBarStyle"
+         android:layout_width="match_parent"
+         android:layout_height="?android:attr/actionBarSize"
+-        android:background="?android:attr/colorPrimary"
+-        android:elevation="4dp"
++        android:background="@drawable/etesian_sheet_header"
+         app:navigationContentDescription="@string/cancel_button_content_description"
+-        app:navigationIcon="@drawable/quantum_ic_close_vd_theme_24"
+         app:title="@string/contact_editor_title_existing_contact" />
+ 
+     <fragment
+diff --git a/res/layout/editor_save_button.xml b/res/layout/editor_save_button.xml
+index 024ddcb..5e89ddc 100644
+--- a/res/layout/editor_save_button.xml
++++ b/res/layout/editor_save_button.xml
+@@ -17,8 +17,11 @@
+     style="?android:attr/buttonBarButtonStyle"
+     android:id="@+id/editor_menu_save_button"
+     android:layout_width="wrap_content"
++    android:minWidth="112dp"
++    android:textAllCaps="false"
++    android:textStyle="bold"
+     android:layout_height="wrap_content"
+     android:text="@string/menu_save"
+-    android:textColor="@color/action_bar_button_text_color"
+-    android:textSize="14sp">
++    android:textColor="@android:color/white"
++    android:textSize="15sp">
+ </Button>
+diff --git a/res/values/etesian_sheet.xml b/res/values/etesian_sheet.xml
+new file mode 100644
+index 0000000..a937665
+--- /dev/null
++++ b/res/values/etesian_sheet.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-License-Identifier: Apache-2.0 -->
++<resources>
++    <dimen name="etesian_sheet_edge">12dp</dimen>
++    <item name="etesian_cancel" type="id" />
++</resources>
+diff --git a/src/com/android/contacts/ContactsApplication.java b/src/com/android/contacts/ContactsApplication.java
+index 1507ace..55cdc16 100644
+--- a/src/com/android/contacts/ContactsApplication.java
++++ b/src/com/android/contacts/ContactsApplication.java
+@@ -96,6 +96,9 @@ public class ContactsApplication extends Application {
+     @Override
+     public void onCreate() {
+         super.onCreate();
++        // Etesian: the N9's switches, check boxes, fields... in every window, and Back at the bottom of every page
++        com.bompotis.etesian.controls.EtesianControls.install(this, 0xFF1885DE);
++        com.bompotis.etesian.toolbar.EtesianToolbar.backOnEveryPage(this);
+ 
+         if (Log.isLoggable(Constants.PERFORMANCE_TAG, Log.DEBUG)) {
+             Log.d(Constants.PERFORMANCE_TAG, "ContactsApplication.onCreate start");
+diff --git a/src/com/android/contacts/activities/ContactEditorActivity.java b/src/com/android/contacts/activities/ContactEditorActivity.java
+index a27e7e7..083ef52 100644
+--- a/src/com/android/contacts/activities/ContactEditorActivity.java
++++ b/src/com/android/contacts/activities/ContactEditorActivity.java
+@@ -319,7 +319,7 @@ public class ContactEditorActivity extends AppCompatContactsActivity
+         } else {
+             mActionBarTitleResId = R.string.contact_editor_title_new_contact;
+         }
+-        mToolbar.setTitle(mActionBarTitleResId);
++        setupSheetHeader();
+         // Set activity title for Talkback
+         setTitle(mActionBarTitleResId);
+ 
+@@ -332,7 +332,6 @@ public class ContactEditorActivity extends AppCompatContactsActivity
+             mActionBarTitleResId = savedState.getInt(STATE_ACTION_BAR_TITLE);
+             mPhotoUri = Uri.parse(savedState.getString(STATE_PHOTO_URI));
+ 
+-            mToolbar.setTitle(mActionBarTitleResId);
+         }
+ 
+         // Set listeners
+@@ -386,6 +385,26 @@ public class ContactEditorActivity extends AppCompatContactsActivity
+         return mDialogManager;
+     }
+ 
++    /** Etesian: an editor's header is the N9's: Cancel at its start, Save (the menu's) at its end. */
++    private void setupSheetHeader() {
++        getSupportActionBar().setDisplayShowTitleEnabled(false);
++        mToolbar.setNavigationIcon(null);
++        final int edge = getResources().getDimensionPixelSize(R.dimen.etesian_sheet_edge);
++        mToolbar.setContentInsetsRelative(edge, edge);
++        mToolbar.setPaddingRelative(0, mToolbar.getPaddingTop(), edge, 0);
++        mToolbar.setContentInsetStartWithNavigation(edge);
++        final android.widget.Button cancel = (android.widget.Button) getLayoutInflater().inflate(
++                R.layout.editor_save_button, mToolbar, false);
++        cancel.setId(R.id.etesian_cancel);
++        cancel.setText(android.R.string.cancel);
++        cancel.setTextColor(0xFF111111);
++        cancel.setBackground(com.bompotis.etesian.controls.EtesianControls.button(this, 0xFFF0F0F1));
++        cancel.setOnClickListener(v -> {
++            if (mFragment != null) ((ContactEditorFragment) mFragment).revert();
++        });
++        mToolbar.addView(cancel);
++    }
++
+     @Override
+     protected void onSaveInstanceState(Bundle outState) {
+         super.onSaveInstanceState(outState);
+diff --git a/src/com/android/contacts/activities/ContactSelectionActivity.java b/src/com/android/contacts/activities/ContactSelectionActivity.java
+index d9eee10..60b996f 100644
+--- a/src/com/android/contacts/activities/ContactSelectionActivity.java
++++ b/src/com/android/contacts/activities/ContactSelectionActivity.java
+@@ -164,7 +164,8 @@ public class ContactSelectionActivity extends AppCompatContactsActivity
+                 new ActionBarAdapter(
+                         this, this, getSupportActionBar(), mToolbar, R.string.enter_contact_name);
+         mActionBarAdapter.setShowHomeIcon(true);
+-        mActionBarAdapter.setShowHomeAsUp(true);
++        mActionBarAdapter.setShowHomeAsUp(
++                !com.bompotis.etesian.toolbar.EtesianToolbar.isAvailable(this));
+         mActionBarAdapter.initialize(savedState, mRequest);
+ 
+         // Postal address pickers (and legacy pickers) don't support search, so just show
+diff --git a/src/com/android/contacts/activities/LicenseActivity.java b/src/com/android/contacts/activities/LicenseActivity.java
+index 03dc573..f899a77 100644
+--- a/src/com/android/contacts/activities/LicenseActivity.java
++++ b/src/com/android/contacts/activities/LicenseActivity.java
+@@ -39,7 +39,8 @@ public class LicenseActivity extends AppCompatActivity {
+         mWebView.loadUrl(LICENSE_FILE);
+         final ActionBar actionBar = getSupportActionBar();
+         if (actionBar != null) {
+-            actionBar.setDisplayOptions(ActionBar.DISPLAY_HOME_AS_UP, ActionBar.DISPLAY_HOME_AS_UP);
++            actionBar.setDisplayOptions(com.bompotis.etesian.toolbar.EtesianToolbar.isAvailable(this)
++                    ? 0 : ActionBar.DISPLAY_HOME_AS_UP, ActionBar.DISPLAY_HOME_AS_UP);
+         }
+     }
+ 
+diff --git a/src/com/android/contacts/activities/PeopleActivity.java b/src/com/android/contacts/activities/PeopleActivity.java
+index 6671f46..d5c689c 100644
+--- a/src/com/android/contacts/activities/PeopleActivity.java
++++ b/src/com/android/contacts/activities/PeopleActivity.java
+@@ -700,6 +700,24 @@ public class PeopleActivity extends AppCompatContactsActivity implements
+                     R.drawable.quantum_ic_person_add_vd_theme_24,
+                     getString(R.string.action_menu_add_new_contact_button)));
+         }
++        // what the top bar would hold (search; for chosen contacts: share, delete, link)
++        final android.view.Menu menu = mToolbar.getMenu();
++        final int[][] tops = {{R.id.menu_search, R.drawable.quantum_ic_search_vd_theme_24},
++                {R.id.menu_share, R.drawable.quantum_ic_share_vd_theme_24},
++                {R.id.menu_delete, R.drawable.quantum_ic_delete_vd_theme_24},
++                {R.id.menu_join, R.drawable.quantum_ic_link_vd_theme_24}};
++        for (int[] top : tops) {
++            final android.view.MenuItem m = menu.findItem(top[0]);
++            if (m != null && m.isVisible()) {
++                items.add(EtesianToolbar.Item.action("top" + top[0], top[1],
++                        String.valueOf(m.getTitle())));
++            }
++        }
++        for (int i = 0; i < mToolbar.getChildCount(); i++) {
++            if (mToolbar.getChildAt(i) instanceof androidx.appcompat.widget.ActionMenuView) {
++                mToolbar.getChildAt(i).setVisibility(View.GONE);
++            }
++        }
+         items.add(EtesianToolbar.Item.action("menu",
+                 R.drawable.n9_tb_menu,
+                 getString(R.string.abc_action_menu_overflow_description)));
+@@ -709,12 +727,27 @@ public class PeopleActivity extends AppCompatContactsActivity implements
+                         mContactListFilterController.getFilter());
+             } else if ("menu".equals(id)) {
+                 showN9Menu();
++            } else if (id.startsWith("top")) {
++                mToolbar.getMenu().performIdentifierAction(Integer.parseInt(id.substring(3)), 0);
+             }
+         });
+     }
+ 
++    @Override
++    public boolean onPrepareOptionsMenu(android.view.Menu menu) {
++        final boolean shown = super.onPrepareOptionsMenu(menu);
++        if (mUseN9Toolbar && mToolbar != null) {
++            // the lists set their own items up after this
++            mToolbar.post(() -> {
++                if (!isDestroyed()) updateN9Toolbar();
++            });
++        }
++        return shown;
++    }
++
+     /** Etesian: the bar's menu id for opening the drawer (labels, accounts, settings, help). */
+     private static final int N9_MENU_DRAWER = 0x7e5150;
++    private static final int N9_MENU_SETTINGS = 0x7e5151;
+ 
+     /** The toolbar's menu as the N9 sheet, plus the drawer's contents (it has no button of its own). */
+     private void showN9Menu() {
+@@ -722,6 +755,7 @@ public class PeopleActivity extends AppCompatContactsActivity implements
+         final android.view.Menu menu = mToolbar.getMenu();
+         if (menu.findItem(N9_MENU_DRAWER) == null) {
+             menu.add(android.view.Menu.NONE, N9_MENU_DRAWER, 1000, R.string.n9_menu_labels_accounts);
++            menu.add(android.view.Menu.NONE, N9_MENU_SETTINGS, 1001, R.string.menu_settings);
+         }
+         com.bompotis.etesian.toolbar.EtesianMenu.show(this, menu, item -> {
+             if (item.getItemId() == N9_MENU_DRAWER) {
+@@ -729,7 +763,12 @@ public class PeopleActivity extends AppCompatContactsActivity implements
+                 mDrawerLayout.openDrawer(androidx.core.view.GravityCompat.START);
+                 return true;
+             }
+-            return onOptionsItemSelected(item);
++            if (item.getItemId() == N9_MENU_SETTINGS) {
++                onOpenSettings();
++                return true;
++            }
++            // the lists' own items too, which the activity does not know
++            return menu.performIdentifierAction(item.getItemId(), 0);
+         });
+     }
+ 
+diff --git a/src/com/android/contacts/editor/ContactEditorFragment.java b/src/com/android/contacts/editor/ContactEditorFragment.java
+index d7d164f..4ba4624 100755
+--- a/src/com/android/contacts/editor/ContactEditorFragment.java
++++ b/src/com/android/contacts/editor/ContactEditorFragment.java
+@@ -778,6 +778,8 @@ public class ContactEditorFragment extends Fragment
+         saveMenu.setVisible(!isEditingReadOnlyRawContact());
+         if (saveMenu.isVisible()) {
+             // Since we're using a custom action layout we have to manually hook up the handler.
++            saveMenu.getActionView().setBackground(com.bompotis.etesian.controls.EtesianControls
++                    .button(getActivity(), 0xFF1885DE));
+             saveMenu.getActionView()
+                     .setOnClickListener(
+                             new View.OnClickListener() {
+diff --git a/src/com/android/contacts/list/AccountFilterActivity.java b/src/com/android/contacts/list/AccountFilterActivity.java
+index 301136d..9988ccc 100644
+--- a/src/com/android/contacts/list/AccountFilterActivity.java
++++ b/src/com/android/contacts/list/AccountFilterActivity.java
+@@ -68,7 +68,8 @@ public class AccountFilterActivity extends Activity implements AdapterView.OnIte
+ 
+         ActionBar actionBar = getActionBar();
+         if (actionBar != null) {
+-            actionBar.setDisplayHomeAsUpEnabled(true);
++            actionBar.setDisplayHomeAsUpEnabled(
++                    !com.bompotis.etesian.toolbar.EtesianToolbar.isAvailable(this));
+         }
+ 
+         mCurrentFilterType =
+diff --git a/src/com/android/contacts/list/CustomContactListFilterActivity.java b/src/com/android/contacts/list/CustomContactListFilterActivity.java
+index 5bc3c35..29d30e7 100644
+--- a/src/com/android/contacts/list/CustomContactListFilterActivity.java
++++ b/src/com/android/contacts/list/CustomContactListFilterActivity.java
+@@ -128,7 +128,8 @@ public class CustomContactListFilterActivity extends Activity implements
+         ActionBar actionBar = getActionBar();
+         if (actionBar != null) {
+             // android.R.id.home will be triggered in onOptionsItemSelected()
+-            actionBar.setDisplayHomeAsUpEnabled(true);
++            actionBar.setDisplayHomeAsUpEnabled(
++                    !com.bompotis.etesian.toolbar.EtesianToolbar.isAvailable(this));
+         }
+     }
+ 
+diff --git a/src/com/android/contacts/preference/ContactsPreferenceActivity.java b/src/com/android/contacts/preference/ContactsPreferenceActivity.java
+index 0384587..13b6ac9 100644
+--- a/src/com/android/contacts/preference/ContactsPreferenceActivity.java
++++ b/src/com/android/contacts/preference/ContactsPreferenceActivity.java
+@@ -72,7 +72,8 @@ public final class ContactsPreferenceActivity extends PreferenceActivity
+ 
+         final ActionBar actionBar = mCompatDelegate.getSupportActionBar();
+         if (actionBar != null) {
+-            actionBar.setDisplayOptions(ActionBar.DISPLAY_HOME_AS_UP, ActionBar.DISPLAY_HOME_AS_UP);
++            actionBar.setDisplayOptions(com.bompotis.etesian.toolbar.EtesianToolbar.isAvailable(this)
++                    ? 0 : ActionBar.DISPLAY_HOME_AS_UP, ActionBar.DISPLAY_HOME_AS_UP);
+         }
+ 
+         mProviderStatusWatcher = ProviderStatusWatcher.getInstance(this);
+diff --git a/src/com/android/contacts/quickcontact/QuickContactActivity.java b/src/com/android/contacts/quickcontact/QuickContactActivity.java
+index c373d26..39864b8 100644
+--- a/src/com/android/contacts/quickcontact/QuickContactActivity.java
++++ b/src/com/android/contacts/quickcontact/QuickContactActivity.java
+@@ -1029,6 +1029,7 @@ public class QuickContactActivity extends ContactsActivity {
+         if (!EtesianToolbar.isAvailable(this)) {
+             return;
+         }
++        hideTopMenu();
+         final String number = getN9PrimaryNumber();
+         final List<EtesianToolbar.Item> items = new ArrayList<>();
+         items.add(EtesianToolbar.Item.action("call", R.drawable.quantum_ic_phone_vd_theme_24,
+@@ -1038,7 +1039,7 @@ public class QuickContactActivity extends ContactsActivity {
+                 getString(R.string.sms_other)).setEnabled(number != null));
+         items.add(EtesianToolbar.Item.action("edit", R.drawable.quantum_ic_create_vd_theme_24,
+                 getString(R.string.menu_editContact)).setEnabled(mContactData != null));
+-        items.add(EtesianToolbar.Item.action("menu", R.drawable.quantum_ic_more_vert_vd_theme_24,
++        items.add(EtesianToolbar.Item.action("menu", R.drawable.n9_tb_menu,
+                 getString(R.string.abc_action_menu_overflow_description)));
+         EtesianToolbar.of(this).setBack(true).setItems(items, id -> {
+             final String primary = getN9PrimaryNumber();
+@@ -1063,12 +1064,23 @@ public class QuickContactActivity extends ContactsActivity {
+                 }
+             } else if ("menu".equals(id)) {
+                 if (mN9Toolbar != null) {
+-                    mN9Toolbar.showOverflowMenu();
++                    final Menu all = mN9Toolbar.getMenu();
++                    com.bompotis.etesian.toolbar.EtesianMenu.show(this, all, item ->
++                            all.performIdentifierAction(item.getItemId(), 0));
+                 }
+             }
+         });
+     }
+ 
++    /** Edit and the rest are on the bar: the top menu is only there to hold them. */
++    private void hideTopMenu() {
++        for (int i = 0; mN9Toolbar != null && i < mN9Toolbar.getChildCount(); i++) {
++            if (mN9Toolbar.getChildAt(i) instanceof android.widget.ActionMenuView) {
++                mN9Toolbar.getChildAt(i).setVisibility(View.GONE);
++            }
++        }
++    }
++
+     /** The contact's default phone number, else its first one, or null. */
+     private String getN9PrimaryNumber() {
+         if (mContactData == null || mContactData.getRawContacts() == null) {
+@@ -2732,6 +2744,9 @@ public class QuickContactActivity extends ContactsActivity {
+ 
+     @Override
+     public boolean onPrepareOptionsMenu(Menu menu) {
++        if (EtesianToolbar.isAvailable(this) && mN9Toolbar != null) {
++            mN9Toolbar.post(this::hideTopMenu); // it is laid out after this
++        }
+         if (mContactData != null) {
+             final MenuItem starredMenuItem = menu.findItem(R.id.menu_star);
+             ContactDisplayUtils.configureStarredMenuItem(
