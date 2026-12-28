@@ -182,12 +182,13 @@ index 0000000..a0109ae
 +</resources>
 diff --git a/res/xml/etesian_widget_favorites.xml b/res/xml/etesian_widget_favorites.xml
 new file mode 100644
-index 0000000..b06ad95
+index 0000000..9827153
 --- /dev/null
 +++ b/res/xml/etesian_widget_favorites.xml
-@@ -0,0 +1,14 @@
+@@ -0,0 +1,16 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
++    android:configure="com.bompotis.etesian.widgets.EtesianWidgetLookActivity"
 +    android:description="@string/etesian_widget_favorites_about"
 +    android:initialLayout="@layout/etesian_grid_widget"
 +    android:minWidth="250dp"
@@ -199,7 +200,8 @@ index 0000000..b06ad95
 +    android:targetCellWidth="4"
 +    android:targetCellHeight="2"
 +    android:updatePeriodMillis="0"
-+    android:widgetCategory="home_screen" />
++    android:widgetCategory="home_screen"
++    android:widgetFeatures="reconfigurable|configuration_optional" />
 diff --git a/src/com/android/contacts/widget/FavoritesWidget.kt b/src/com/android/contacts/widget/FavoritesWidget.kt
 new file mode 100644
 index 0000000..ea45af9
