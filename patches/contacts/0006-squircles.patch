@@ -1,0 +1,50 @@
+diff --git a/res/drawable/n9_action_call.xml b/res/drawable/n9_action_call.xml
+index e0b0d46..50a7590 100644
+--- a/res/drawable/n9_action_call.xml
++++ b/res/drawable/n9_action_call.xml
+@@ -1,14 +1,16 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- N9 (Etesian) call action: green squircle (radius ~28% of the 40dp side). -->
++<!-- N9 (Etesian) call action: green squircle. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:aapt="http://schemas.android.com/aapt"
+     android:color="#33FFFFFF">
+     <item>
+-        <shape android:shape="rectangle">
+-            <corners android:radius="11dp" />
+-            <gradient
+-                android:angle="270"
+-                android:startColor="#7BBF45"
+-                android:endColor="#55A32A" />
+-        </shape>
++        <vector android:width="40dp" android:height="40dp" android:viewportWidth="40" android:viewportHeight="40">
++            <path android:pathData="M40.00,20.00 L39.92,16.01 L39.69,13.49 L39.30,11.36 L38.75,9.48 L38.05,7.81 L37.19,6.32 L36.18,4.99 L35.01,3.82 L33.68,2.81 L32.19,1.95 L30.52,1.25 L28.64,0.70 L26.51,0.31 L23.99,0.08 L20.00,0.00 L16.01,0.08 L13.49,0.31 L11.36,0.70 L9.48,1.25 L7.81,1.95 L6.32,2.81 L4.99,3.82 L3.82,4.99 L2.81,6.32 L1.95,7.81 L1.25,9.48 L0.70,11.36 L0.31,13.49 L0.08,16.01 L0.00,20.00 L0.08,23.99 L0.31,26.51 L0.70,28.64 L1.25,30.52 L1.95,32.19 L2.81,33.68 L3.82,35.01 L4.99,36.18 L6.32,37.19 L7.81,38.05 L9.48,38.75 L11.36,39.30 L13.49,39.69 L16.01,39.92 L20.00,40.00 L23.99,39.92 L26.51,39.69 L28.64,39.30 L30.52,38.75 L32.19,38.05 L33.68,37.19 L35.01,36.18 L36.18,35.01 L37.19,33.68 L38.05,32.19 L38.75,30.52 L39.30,28.64 L39.69,26.51 L39.92,23.99 Z">
++                <aapt:attr name="android:fillColor">
++                    <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="40"
++                        android:startColor="#7BBF45" android:endColor="#55A32A" />
++                </aapt:attr>
++            </path>
++        </vector>
+     </item>
+ </ripple>
+diff --git a/res/drawable/n9_action_message.xml b/res/drawable/n9_action_message.xml
+index 560c95c..6b857cf 100644
+--- a/res/drawable/n9_action_message.xml
++++ b/res/drawable/n9_action_message.xml
+@@ -1,12 +1,11 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- N9 (Etesian) message action: N9-blue squircle (radius ~28% of the 40dp side),
++<!-- N9 (Etesian) message action: N9-blue squircle,
+      inset 4dp inside the 48dp touch target. -->
+ <ripple xmlns:android="http://schemas.android.com/apk/res/android"
+     android:color="#33FFFFFF">
+     <item android:top="4dp" android:bottom="4dp" android:left="4dp" android:right="4dp">
+-        <shape android:shape="rectangle">
+-            <corners android:radius="11dp" />
+-            <solid android:color="@color/n9_blue" />
+-        </shape>
++        <vector android:width="40dp" android:height="40dp" android:viewportWidth="40" android:viewportHeight="40">
++            <path android:fillColor="@color/n9_blue" android:pathData="M40.00,20.00 L39.92,16.01 L39.69,13.49 L39.30,11.36 L38.75,9.48 L38.05,7.81 L37.19,6.32 L36.18,4.99 L35.01,3.82 L33.68,2.81 L32.19,1.95 L30.52,1.25 L28.64,0.70 L26.51,0.31 L23.99,0.08 L20.00,0.00 L16.01,0.08 L13.49,0.31 L11.36,0.70 L9.48,1.25 L7.81,1.95 L6.32,2.81 L4.99,3.82 L3.82,4.99 L2.81,6.32 L1.95,7.81 L1.25,9.48 L0.70,11.36 L0.31,13.49 L0.08,16.01 L0.00,20.00 L0.08,23.99 L0.31,26.51 L0.70,28.64 L1.25,30.52 L1.95,32.19 L2.81,33.68 L3.82,35.01 L4.99,36.18 L6.32,37.19 L7.81,38.05 L9.48,38.75 L11.36,39.30 L13.49,39.69 L16.01,39.92 L20.00,40.00 L23.99,39.92 L26.51,39.69 L28.64,39.30 L30.52,38.75 L32.19,38.05 L33.68,37.19 L35.01,36.18 L36.18,35.01 L37.19,33.68 L38.05,32.19 L38.75,30.52 L39.30,28.64 L39.69,26.51 L39.92,23.99 Z" />
++        </vector>
+     </item>
+ </ripple>

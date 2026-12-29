@@ -20,7 +20,7 @@ libphonenumber = "9.0.24"
 # its geocoder of the same release
 phonenumberGeocoder = "3.24"
 # Etesian's shared UI libraries (github.com/Etesian-design/android-ui)
-etesianUi = "0.4.1"
+etesianUi = "0.5.0"
 junit = "4.13.2"
 
 [libraries]
